@@ -11,6 +11,7 @@
     "build:pages": "vinext build && node scripts/prepare-pages.mjs",
     "deploy:pages": "npm run build:pages && wrangler pages deploy pages-dist --project-name twinscafe --branch main --no-bundle",
     "start": "vinext start",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
     "admin:secrets": "node scripts/generate-admin-secrets.mjs"

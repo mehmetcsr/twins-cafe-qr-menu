@@ -8,7 +8,37 @@ await rm(output,{recursive:true,force:true});
 await rm(resolve(root,'.wrangler/deploy'),{recursive:true,force:true});
 await mkdir(output,{recursive:true});
 await cp(resolve(root,'dist/server'),output,{recursive:true});
-await writeFile(resolve(output,'_worker.js'),"export {default} from './index.js';\n");
+// Wrap the worker so static assets are served from ASSETS binding directly.
+// The vinext Hn() function only matches /_next/image, not /_next/static/*, so
+// CSS/JS files would 404. This wrapper intercepts static paths first.
+const workerEntry = `
+import appWorker from './index.js';
+
+const STATIC_PREFIXES = [
+  '/_next/static/',
+  '/products/',
+  '/favicon.',
+  '/og.png',
+  '/twins-hero',
+  '/twins-logo',
+  '/manifest.webmanifest',
+];
+
+function isStaticAsset(pathname) {
+  return STATIC_PREFIXES.some(prefix => pathname.startsWith(prefix));
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (isStaticAsset(url.pathname) && env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+    return appWorker.fetch(request, env, ctx);
+  }
+};
+`;
+await writeFile(resolve(output,'_worker.js'), workerEntry);
 await rm(resolve(output,'wrangler.json'),{force:true});
 await cp(resolve(root,'dist/client'),output,{recursive:true,force:true});
 await build({

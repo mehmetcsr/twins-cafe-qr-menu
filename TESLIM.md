@@ -2,8 +2,8 @@
 
 ## Adresler
 
-- Hedef public adres: `https://twnscafe.csrqrmenu.com`
-- Yönetim paneli: `https://twnscafe.csrqrmenu.com/admin`
+- Hedef public adres: `https://twinscafe.csrqrmenu.com`
+- Yönetim paneli: `https://twinscafe.csrqrmenu.com/admin`
 - Yerel demo: `http://localhost:3002`
 - Yerel yönetim: `http://localhost:3002/admin`
 
@@ -11,7 +11,7 @@
 
 Sites proje ayarlarına aşağıdaki değişkenleri ekleyin:
 
-- `NEXT_PUBLIC_PRODUCTION_URL=https://twnscafe.csrqrmenu.com`
+- `NEXT_PUBLIC_PRODUCTION_URL=https://twinscafe.csrqrmenu.com`
 - `ADMIN_ALLOWED_EMAILS=yonetici@email.com`
 - `ADMIN_PASSWORD_HASH=` (`npm run admin:secrets` çıktısından)
 - `ADMIN_SESSION_SECRET=` (`npm run admin:secrets` çıktısından)
@@ -28,7 +28,7 @@ Yayın öncesinde `npm run admin:secrets` komutunu çalıştırın, en az 12 kar
 
 ## Alan adı
 
-Yayın tamamlandıktan sonra `twnscafe.csrqrmenu.com` için Sites ekranında gösterilen DNS kaydını alan adı sağlayıcısına ekleyin. SSL etkinleşmeden basılı QR dağıtmayın. Admin panelindeki QR sayfasının hedefi hazırdır.
+Yayın tamamlandıktan sonra `twinscafe.csrqrmenu.com` için Sites ekranında gösterilen DNS kaydını alan adı sağlayıcısına ekleyin. SSL etkinleşmeden basılı QR dağıtmayın. Admin panelindeki QR sayfasının hedefi hazırdır.
 
 ## Veri ve dosyalar
 

@@ -8,7 +8,7 @@ import './admin-brand.css';
 type Product={id:number;name:string;price:number;categoryId:number;description?:string;allergens?:string;badge?:string;soldOut:boolean;active:boolean;deletedAt?:string|null;image:string;alt?:string;sort_order:number};
 type NewProduct={name:string;price:string;categoryId:string;description:string;allergens:string;badge:string;alt:string;active:boolean;soldOut:boolean;file?:File};
 const emptyProduct=(categoryId=''):NewProduct=>({name:'',price:'',categoryId,description:'',allergens:'',badge:'',alt:'',active:true,soldOut:false});
-const PRODUCT_IMAGE_VERSION='20260910-40';
+const PRODUCT_IMAGE_VERSION='20260910-herbal-press';
 const productImageSrc=(src:string)=>src?.startsWith('/products/')?`${src}${src.includes('?')?'&':'?'}v=${PRODUCT_IMAGE_VERSION}`:src;
 
 export default function AdminApp({user,signout}:{user:{name:string;email:string};signout:string}){

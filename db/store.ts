@@ -34,6 +34,11 @@ async function initialize(db:Database){
   for(let i=0;i<products.length;i+=25)await db.batch(products.slice(i,i+25).map(p=>db.prepare("UPDATE products SET description=? WHERE id=? AND (description IS NULL OR description='')").bind(p.description,p.id)));
   await db.prepare("INSERT OR REPLACE INTO site_settings(key,value) VALUES('product_descriptions_v1','1')").run();
  }
+ const productImages=await db.prepare("SELECT value FROM site_settings WHERE key='product_images_v1'").first<{value:string}>();
+ if(!productImages){
+  for(let i=0;i<products.length;i+=25)await db.batch(products.slice(i,i+25).map(p=>db.prepare("UPDATE products SET image=?,alt=? WHERE id=? AND (image IS NULL OR image='' OR image LIKE '/menu/category-%')").bind(p.image,p.alt,p.id)));
+  await db.prepare("INSERT OR REPLACE INTO site_settings(key,value) VALUES('product_images_v1','1')").run();
+ }
  await db.prepare('PRAGMA optimize').run();
 }
 

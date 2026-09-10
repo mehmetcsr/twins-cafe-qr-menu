@@ -65,8 +65,9 @@ export async function POST(req:Request){
   const price=Number(body.price),categoryId=positiveId(body.categoryId);if(!Number.isFinite(price)||price<0||!categoryId)return error('Ürün bilgileri geçersiz');
   if(!await db.prepare('SELECT id FROM categories WHERE id=? AND deleted_at IS NULL').bind(categoryId).first())return error('Kategori bulunamadı',404);
   const order=await db.prepare('SELECT COALESCE(MAX(sort_order),-1)+1 value FROM products').first<{value:number}>();
-  const result=await db.prepare('INSERT INTO products(category_id,name,slug,price,image,alt,sort_order,active) VALUES(?,?,?,?,?,?,?,1)').bind(categoryId,name,`${slugify(name)}-${crypto.randomUUID().slice(0,8)}`,price,'/menu/fallback.webp',`${name} görseli`,order?.value??0).run();
-  await db.prepare('INSERT INTO audit_logs(user_id,action,entity,entity_id,payload) VALUES(?,?,?,?,?)').bind(user.userId,'create','product',String(result.meta.last_row_id),JSON.stringify({name,price,categoryId})).run();return Response.json({ok:true,id:result.meta.last_row_id},{status:201});
+  const description=typeof body.description==='string'?body.description.trim().slice(0,500):'',allergens=typeof body.allergens==='string'?body.allergens.trim().slice(0,500):'',badge=body.badge==='Yeni'||body.badge==='Çok Sevilen'?body.badge:'',alt=typeof body.alt==='string'&&body.alt.trim()?body.alt.trim().slice(0,200):`${name} görseli`,active=body.active===false?0:1,soldOut=body.soldOut===true?1:0;
+  const result=await db.prepare('INSERT INTO products(category_id,name,slug,price,description,allergens,image,alt,badge,sold_out,sort_order,active) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').bind(categoryId,name,`${slugify(name)}-${crypto.randomUUID().slice(0,8)}`,price,description,allergens,'/menu/fallback.webp',alt,badge,soldOut,order?.value??0,active).run();
+  await db.prepare('INSERT INTO audit_logs(user_id,action,entity,entity_id,payload) VALUES(?,?,?,?,?)').bind(user.userId,'create','product',String(result.meta.last_row_id),JSON.stringify({name,price,categoryId,active,soldOut})).run();return Response.json({ok:true,id:result.meta.last_row_id},{status:201});
  }
  return error('Geçersiz işlem');
 }

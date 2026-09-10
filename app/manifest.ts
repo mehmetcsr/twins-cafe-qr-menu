@@ -1,0 +1,1 @@
+import type{MetadataRoute}from'next';export default function manifest():MetadataRoute.Manifest{return{name:'TWİNS CAFE Menü',short_name:'TWİNS',description:'TWİNS CAFE Esenler dijital menüsü',start_url:'/',display:'standalone',background_color:'#F6EFE4',theme_color:'#A3483D',lang:'tr'}}

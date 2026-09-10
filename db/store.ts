@@ -1,0 +1,45 @@
+import {env} from 'cloudflare:workers';
+import {categories,products,siteSettings} from '../app/seed-data';
+
+const statements=[
+ `CREATE TABLE IF NOT EXISTS categories(id INTEGER PRIMARY KEY,name TEXT NOT NULL,slug TEXT NOT NULL UNIQUE,icon TEXT,sort_order INTEGER NOT NULL DEFAULT 0,active INTEGER NOT NULL DEFAULT 1,deleted_at TEXT)`,
+ `CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY,category_id INTEGER NOT NULL,name TEXT NOT NULL,slug TEXT NOT NULL,price INTEGER NOT NULL,description TEXT,allergens TEXT,image TEXT,alt TEXT,badge TEXT,sold_out INTEGER NOT NULL DEFAULT 0,active INTEGER NOT NULL DEFAULT 1,sort_order INTEGER NOT NULL DEFAULT 0,deleted_at TEXT,updated_at TEXT DEFAULT CURRENT_TIMESTAMP)`,
+ `CREATE TABLE IF NOT EXISTS site_settings(key TEXT PRIMARY KEY,value TEXT NOT NULL,updated_at TEXT DEFAULT CURRENT_TIMESTAMP)`,
+ `CREATE TABLE IF NOT EXISTS opening_hours(day INTEGER PRIMARY KEY,opens TEXT,closes TEXT,closed INTEGER DEFAULT 0)`,
+ `CREATE TABLE IF NOT EXISTS social_links(platform TEXT PRIMARY KEY,url TEXT,username TEXT,active INTEGER DEFAULT 1)`,
+ `CREATE TABLE IF NOT EXISTS reviews_cache(id INTEGER PRIMARY KEY,data TEXT,fetched_at TEXT)`,
+ `CREATE TABLE IF NOT EXISTS admin_users(user_id TEXT PRIMARY KEY,email TEXT NOT NULL,role TEXT NOT NULL DEFAULT 'editor',created_at TEXT DEFAULT CURRENT_TIMESTAMP)`,
+ `CREATE TABLE IF NOT EXISTS audit_logs(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id TEXT,action TEXT,entity TEXT,entity_id TEXT,payload TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)`,
+ `CREATE TABLE IF NOT EXISTS admin_login_attempts(ip TEXT PRIMARY KEY,count INTEGER NOT NULL DEFAULT 0,window_start INTEGER NOT NULL)`,
+ `CREATE INDEX IF NOT EXISTS idx_products_category_active ON products(category_id,active)`,
+ `CREATE INDEX IF NOT EXISTS idx_products_deleted ON products(deleted_at)`,
+ `CREATE INDEX IF NOT EXISTS idx_products_sort_order ON products(sort_order)`,
+ `CREATE INDEX IF NOT EXISTS idx_categories_sort_order ON categories(sort_order)`
+];
+
+type Database=typeof env.DB;
+let initialization:Promise<void>|null=null;
+
+async function initialize(db:Database){
+ for(const sql of statements)await db.prepare(sql).run();
+ const row=await db.prepare('SELECT COUNT(*) count FROM products').first<{count:number}>();
+ if(!row?.count){
+  await db.batch(categories.map((c,i)=>db.prepare('INSERT INTO categories(id,name,slug,icon,sort_order) VALUES(?,?,?,?,?)').bind(c.id,c.name,c.slug,c.icon,i)));
+  for(let i=0;i<products.length;i+=25)await db.batch(products.slice(i,i+25).map((p,j)=>db.prepare('INSERT INTO products(id,category_id,name,slug,price,description,allergens,image,alt,badge,sold_out,active,sort_order) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(p.id,p.categoryId,p.name,p.slug,p.price,p.description,p.allergens,p.image,p.alt,p.badge,p.soldOut?1:0,p.active?1:0,i+j)));
+  await db.batch(Object.entries(siteSettings).map(([key,value])=>db.prepare('INSERT OR REPLACE INTO site_settings(key,value) VALUES(?,?)').bind(key,value)));
+  for(let day=0;day<7;day++)await db.prepare('INSERT OR IGNORE INTO opening_hours(day,opens,closes,closed) VALUES(?,?,?,0)').bind(day,'10:00','00:30').run();
+ }
+ const seeded=await db.prepare("SELECT value FROM site_settings WHERE key='product_descriptions_v1'").first<{value:string}>();
+ if(!seeded){
+  for(let i=0;i<products.length;i+=25)await db.batch(products.slice(i,i+25).map(p=>db.prepare("UPDATE products SET description=? WHERE id=? AND (description IS NULL OR description='')").bind(p.description,p.id)));
+  await db.prepare("INSERT OR REPLACE INTO site_settings(key,value) VALUES('product_descriptions_v1','1')").run();
+ }
+ await db.prepare('PRAGMA optimize').run();
+}
+
+export async function ensureDb(){
+ const db=env.DB;
+ if(!initialization)initialization=initialize(db).catch(error=>{initialization=null;throw error});
+ await initialization;
+ return db;
+}

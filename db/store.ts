@@ -20,6 +20,26 @@ const statements=[
 type Database=typeof env.DB;
 let initialization:Promise<void>|null=null;
 
+const hookahDescriptions:Record<string,string>={
+ 'Çift Elma (Anason)':'Kırmızı ve yeşil elma notalarına belirgin anasonun eşlik ettiği klasik aroma.',
+ 'Lady Killer':'Mango ve şeftali notalarını nane ve buz ferahlığıyla buluşturan tropikal karışım.',
+ 'Love 66':'Çarkıfelek meyvesi, kavun, gül ve nane notalı ferah tropikal karışım.',
+ 'Amsterdam':'Tatlı meyve notaları ve serin bitişi bir araya getiren dengeli özel karışım.',
+ 'Dejavu':'Karpuz, kavun ve vanilya notalarını buz ferahlığıyla buluşturan karışım.',
+ 'Dejavu Dondurma':'Dejavu meyvelerini kremamsı dondurma dokunuşuyla tamamlayan tatlı karışım.',
+ 'Pinkman':'Greyfurt, ahududu ve çileğin tatlı-ekşi uyumunu taşıyan meyveli karışım.',
+ 'Cappucıno':'Kahve ve süt kreması notalarıyla yumuşak, tatlı bir aroma profili.',
+ 'Pişmiş Şeftali':'Olgun şeftalinin karamelize, sıcak ve yoğun meyve aroması.',
+ 'Soda Limon':'Limonun ekşi canlılığını soda ferahlığıyla birleştiren serin karışım.',
+ 'Çilek Sakız':'Tatlı çilek ve sakız notalarını buluşturan yumuşak meyveli karışım.',
+ 'Dopamin':'Tatlı meyve notaları ve ferah bitişiyle dengeli özel karışım.',
+ 'Karışık Special':'Pişmiş şeftali, karpuz, kavun ve üzüm notalı özel meyve karışımı.',
+ 'Lady Love Karışım':'Lady Killer ve Love 66 profillerini buluşturan ferah tropikal karışım.',
+ 'Special Bögürtlen Karışım':'Böğürtlen ağırlıklı orman meyveleriyle hazırlanan tatlı-ekşi özel karışım.',
+ 'Cookie':'Fırınlanmış kurabiye ve krema notalarıyla tatlı bir aroma profili.',
+ 'Paradise':'Ananas, çilek ve muz notalarını buz ferahlığıyla buluşturan tropikal karışım.'
+};
+
 async function initialize(db:Database){
  for(const sql of statements)await db.prepare(sql).run();
  const row=await db.prepare('SELECT COUNT(*) count FROM products').first<{count:number}>();
@@ -38,6 +58,15 @@ async function initialize(db:Database){
  if(!productImages){
   for(let i=0;i<products.length;i+=25)await db.batch(products.slice(i,i+25).map(p=>db.prepare("UPDATE products SET image=?,alt=? WHERE id=? AND (image IS NULL OR image='' OR image LIKE '/menu/category-%')").bind(p.image,p.alt,p.id)));
   await db.prepare("INSERT OR REPLACE INTO site_settings(key,value) VALUES('product_images_v1','1')").run();
+ }
+ const hookahDescriptionsSeeded=await db.prepare("SELECT value FROM site_settings WHERE key='hookah_descriptions_v1'").first<{value:string}>();
+ if(!hookahDescriptionsSeeded){
+  const category=await db.prepare("SELECT id FROM categories WHERE name='Nargile Çeşitleri' AND deleted_at IS NULL").first<{id:number}>();
+  if(category){
+   const entries=Object.entries(hookahDescriptions);
+   for(let i=0;i<entries.length;i+=25)await db.batch(entries.slice(i,i+25).map(([name,description])=>db.prepare('UPDATE products SET description=?,updated_at=CURRENT_TIMESTAMP WHERE category_id=? AND name=? AND deleted_at IS NULL').bind(description,category.id,name)));
+   await db.prepare("INSERT OR REPLACE INTO site_settings(key,value) VALUES('hookah_descriptions_v1','1')").run();
+  }
  }
  await db.prepare('PRAGMA optimize').run();
 }

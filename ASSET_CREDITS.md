@@ -1,5 +1,6 @@
 # Görsel kaynakları
 
-- `product-1`–`product-49`: TWINS CAFE QR menüsü için OpenAI ImageGen ile özgün olarak üretildi. Başka işletme logosu veya marka ambalajı kullanılmadı.
-- `product-50`–`product-88`: Openverse üzerinden ticari kullanıma uygun lisans filtresiyle seçildi. Eser, üretici ve lisans bağlantıları `OPENVERSE_CREDITS.json` dosyasında ürün bazında kayıtlıdır.
+- `product-1`–`product-88`: TWINS CAFE QR menüsü için OpenAI ImageGen ile özgün olarak üretildi. Başka işletme logosu, marka ambalajı veya üçüncü taraf kafe sunumu kullanılmadı.
+- `Frozen`, `Soft İçecekler`, `Yiyecekler` ve `Tatlılar` kategorilerindeki tüm görseller ürün adına özel olarak yeniden üretildi; beyaz stüdyo fonu, aynı ışık ve aynı kadraj standardı uygulandı.
+- `OPENVERSE_CREDITS.json` önceki görsel araştırmasının arşiv kaydıdır; mevcut ürün görsellerinin kaynağı değildir.
 - Tüm ürün görselleri kare WebP biçimine dönüştürüldü ve web kullanımı için optimize edildi.

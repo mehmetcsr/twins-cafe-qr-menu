@@ -4,7 +4,7 @@
 import{useEffect,useMemo,useState}from'react';import type{Category,Product}from'./seed-data';import'./hero.css';
 type Props={initialCategories:Category[];initialProducts:Product[];settings:Record<string,string>};
 const money=(n:number)=>`${new Intl.NumberFormat('tr-TR').format(n)} ₺`;
-const PRODUCT_IMAGE_VERSION='20260910-herbal-press';
+const PRODUCT_IMAGE_VERSION='20260910-pomegranate-tea';
 const productImageSrc=(src:string)=>src?.startsWith('/products/')?`${src}${src.includes('?')?'&':'?'}v=${PRODUCT_IMAGE_VERSION}`:src;
 function openNow(){const[h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).split(':').map(Number);return h*60+m>=600||h*60+m<30}
 function GoogleIcon(){return <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.5-.2-2.2H12v4.3h5.4a4.7 4.7 0 0 1-2 3v2.8h3.3c1.9-1.8 2.9-4.4 2.9-7.9Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.3-2.8c-.9.6-2.1 1-3.4 1-2.6 0-4.8-1.8-5.6-4.2H3v2.9A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 13.6A6 6 0 0 1 6.1 12c0-.6.1-1.1.3-1.6V7.5H3A10 10 0 0 0 3 16.5l3.4-2.9Z"/><path fill="#EA4335" d="M12 6.2c1.5 0 2.8.5 3.9 1.5l2.9-2.9A9.8 9.8 0 0 0 3 7.5l3.4 2.9c.8-2.4 3-4.2 5.6-4.2Z"/></svg>}

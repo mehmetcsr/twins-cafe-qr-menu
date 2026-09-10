@@ -3,5 +3,6 @@
 - `product-1`–`product-88`: TWINS CAFE QR menüsü için OpenAI ImageGen ile özgün olarak üretildi. Başka işletme logosu, marka ambalajı veya üçüncü taraf kafe sunumu kullanılmadı.
 - `Frozen`, `Soft İçecekler`, `Yiyecekler` ve `Tatlılar` kategorilerindeki tüm görseller ürün adına özel olarak yeniden üretildi; beyaz stüdyo fonu, aynı ışık ve aynı kadraj standardı uygulandı.
 - `Bitki Çayları` kategorisindeki Ada Çayı, Ihlamur, Hibiscus ve Papatya görsellerine mevcut ana bardak kompozisyonu korunarak ürüne uygun French press sunumu eklendi.
+- `Nar Çayı` görseli, diğer bitki çaylarıyla aynı beyaz stüdyo düzeninde fincan ve French press sunumuyla OpenAI ImageGen kullanılarak özgün üretildi.
 - `OPENVERSE_CREDITS.json` önceki görsel araştırmasının arşiv kaydıdır; mevcut ürün görsellerinin kaynağı değildir.
 - Tüm ürün görselleri kare WebP biçimine dönüştürüldü ve web kullanımı için optimize edildi.

@@ -5,5 +5,6 @@
 - `Bitki Çayları` kategorisindeki Ada Çayı, Ihlamur, Hibiscus ve Papatya görsellerine mevcut ana bardak kompozisyonu korunarak ürüne uygun French press sunumu eklendi.
 - `Nar Çayı` görseli, diğer bitki çaylarıyla aynı beyaz stüdyo düzeninde fincan ve French press sunumuyla OpenAI ImageGen kullanılarak özgün üretildi.
 - `Orman Meyveli Frozen` görseli, mevcut Frozen serisiyle aynı beyaz stüdyo fonu ve uzun cam bardak düzeninde OpenAI ImageGen kullanılarak özgün üretildi.
+- Kaşarlı, Sucuklu ve Karışık Tost görselleri; kullanıcı tarafından sağlanan servis biçimi referans alınarak, kaynak görsel ve filigranı kullanılmadan yarım ekmek ve dilimli sunumda OpenAI ImageGen ile özgün üretildi.
 - `OPENVERSE_CREDITS.json` önceki görsel araştırmasının arşiv kaydıdır; mevcut ürün görsellerinin kaynağı değildir.
 - Tüm ürün görselleri kare WebP biçimine dönüştürüldü ve web kullanımı için optimize edildi.

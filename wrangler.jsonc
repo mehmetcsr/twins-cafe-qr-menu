@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "twinscafe",
+  "pages_build_output_dir": "./pages-dist",
+  "compatibility_date": "2026-09-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "twinscafe-db",
+      "database_id": "acc2216b-eff1-4426-8e62-fc47d26a1870"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "FILES",
+      "id": "8220db8037d24cd6a485359c24fced2f"
+    }
+  ],
+  "vars": {
+    "ADMIN_ALLOWED_EMAILS": "mehmet_cosar248@hotmail.com",
+    "ADMIN_STANDALONE": "true",
+    "NEXT_PUBLIC_PRODUCTION_URL": "https://twinscafe.csrqrmenu.com",
+    "WHATSAPP_ORDERING_ENABLED": "false"
+  }
+}

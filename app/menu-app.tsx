@@ -15,7 +15,15 @@ const productImageSrc = (src: string) =>
   src?.startsWith("/products/")
     ? `${src}${src.includes("?") ? "&" : "?"}v=${PRODUCT_IMAGE_VERSION}`
     : src;
-function openNow() {
+function openNow(hours?: string) {
+  const ranges = [...(hours || "").matchAll(/(?:[01]?\d|2[0-3])[:.]\d{2}/g)];
+  if (ranges.length < 2) return false;
+  const toMinutes = (value: string) => {
+    const [hour, minute] = value.replace(".", ":").split(":").map(Number);
+    return hour * 60 + minute;
+  };
+  const start = toMinutes(ranges[0][0]);
+  const end = toMinutes(ranges[1][0]);
   const [h, m] = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Istanbul",
     hour: "2-digit",
@@ -25,7 +33,11 @@ function openNow() {
     .format(new Date())
     .split(":")
     .map(Number);
-  return h * 60 + m >= 600 || h * 60 + m < 30;
+  const current = h * 60 + m;
+  if (start === end) return true;
+  return end > start
+    ? current >= start && current < end
+    : current >= start || current < end;
 }
 function GoogleIcon() {
   return (
@@ -101,10 +113,9 @@ export default function MenuApp({
     [cat, setCat] = useState(String(initialCategories[0]?.id || 1)),
     [q, setQ] = useState(""),
     [selected, setSelected] = useState<Product | null>(null),
-    [isOpen, setIsOpen] = useState(openNow),
+    [isOpen, setIsOpen] = useState(() => openNow(settings.hours)),
     categoryTouched = useRef(false);
   useEffect(() => {
-    const timer = setInterval(() => setIsOpen(openNow()), 60000);
     fetch(`/api/menu?v=${PRODUCT_IMAGE_VERSION}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -124,8 +135,13 @@ export default function MenuApp({
         setSettings(d.settings);
       })
       .catch(() => {});
-    return () => clearInterval(timer);
   }, []);
+  useEffect(() => {
+    const updateStatus = () => setIsOpen(openNow(s.hours));
+    updateStatus();
+    const timer = setInterval(updateStatus, 60000);
+    return () => clearInterval(timer);
+  }, [s.hours]);
   useEffect(() => {
     if (!selected) return;
     document.body.style.overflow = "hidden";

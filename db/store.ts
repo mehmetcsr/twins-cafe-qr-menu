@@ -87,6 +87,19 @@ async function initialize(db:Database){
    await db.prepare("INSERT OR REPLACE INTO site_settings(key,value) VALUES('cocktail_products_v1','1')").run();
   }
  }
+ const mintLemonSeeded=await db.prepare("SELECT value FROM site_settings WHERE key='mint_lemon_product_v1'").first<{value:string}>();
+ if(!mintLemonSeeded){
+  const category=await db.prepare("SELECT id FROM categories WHERE name='Bitki Çayları' AND deleted_at IS NULL").first<{id:number}>();
+  if(category){
+   const existing=await db.prepare("SELECT id FROM products WHERE category_id=? AND name='Nane Limon' LIMIT 1").bind(category.id).first<{id:number}>();
+   if(existing)await db.prepare("UPDATE products SET price=125,description=?,image=?,alt=?,active=1,deleted_at=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind('Nane ferahlığı ve limonun canlı aromasıyla sıcak bitki çayı.','/products/product-91-nane-limon.webp','Beyaz fonda cam fincanda limon dilimli nane limon çayı',existing.id).run();
+   else{
+    const maxOrder=await db.prepare('SELECT COALESCE(MAX(sort_order),0) value FROM products').first<{value:number}>();
+    await db.prepare("INSERT INTO products(category_id,name,slug,price,description,allergens,image,alt,badge,sold_out,active,sort_order) VALUES(?,'Nane Limon','nane-limon',125,?,NULL,?,?,NULL,0,1,?)").bind(category.id,'Nane ferahlığı ve limonun canlı aromasıyla sıcak bitki çayı.','/products/product-91-nane-limon.webp','Beyaz fonda cam fincanda limon dilimli nane limon çayı',(maxOrder?.value??0)+1).run();
+   }
+   await db.prepare("INSERT OR REPLACE INTO site_settings(key,value) VALUES('mint_lemon_product_v1','1')").run();
+  }
+ }
  await db.prepare('PRAGMA optimize').run();
 }
 

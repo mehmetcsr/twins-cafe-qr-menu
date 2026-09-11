@@ -39,4 +39,5 @@ next-env.d.ts
 /.wrangler-*/
 /outputs/
 /work/
+/.npm-cache-task/
 tsconfig.tsbuildinfo

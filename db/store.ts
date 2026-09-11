@@ -40,6 +40,15 @@ const hookahDescriptions:Record<string,string>={
  'Paradise':'Ananas, çilek ve muz notalarını buz ferahlığıyla buluşturan tropikal karışım.'
 };
 
+const cocktailProducts=[
+ {name:'Sex on the Beach',slug:'sex-on-the-beach',description:'Şeftali, portakal ve kızıl meyve notalı ferah kokteyl.',image:'/products/cocktail-sex-on-the-beach.webp',alt:'Beyaz fonda kırmızı ve turuncu katmanlı Sex on the Beach kokteyli'},
+ {name:'Gökkuşağı',slug:'gokkusagi',description:'Kırmızı, yeşil ve mavi katmanlarıyla serinletici özel kokteyl.',image:'/products/cocktail-gokkusagi.webp',alt:'Beyaz fonda kırmızı, yeşil ve mavi katmanlı Gökkuşağı kokteyli'},
+ {name:'Strawberry',slug:'strawberry',description:'Yoğun çilek aromalı, tatlı ve ferah kokteyl.',image:'/products/cocktail-strawberry.webp',alt:'Beyaz fonda buzlu kırmızı Strawberry kokteyli'},
+ {name:'Cool Lime',slug:'cool-lime',description:'Lime aromalı, hafif ekşi ve serinletici kokteyl.',image:'/products/cocktail-cool-lime.webp',alt:'Beyaz fonda buzlu açık yeşil Cool Lime kokteyli'},
+ {name:'Q Fresh',slug:'q-fresh',description:'TWINS CAFE’ye özel, hafif ve ferah içimli imza kokteyli.',image:'/products/cocktail-q-fresh.webp',alt:'Beyaz fonda buzlu altın sarısı Q Fresh kokteyli'},
+ {name:'Kivi Fresh',slug:'kivi-fresh',description:'Kivi aromalı, tatlı-ekşi ve ferah kokteyl.',image:'/products/cocktail-kivi-fresh.webp',alt:'Beyaz fonda buzlu açık yeşil Kivi Fresh kokteyli'}
+] as const;
+
 async function initialize(db:Database){
  for(const sql of statements)await db.prepare(sql).run();
  const row=await db.prepare('SELECT COUNT(*) count FROM products').first<{count:number}>();
@@ -66,6 +75,16 @@ async function initialize(db:Database){
    const entries=Object.entries(hookahDescriptions);
    for(let i=0;i<entries.length;i+=25)await db.batch(entries.slice(i,i+25).map(([name,description])=>db.prepare('UPDATE products SET description=?,updated_at=CURRENT_TIMESTAMP WHERE category_id=? AND name=? AND deleted_at IS NULL').bind(description,category.id,name)));
    await db.prepare("INSERT OR REPLACE INTO site_settings(key,value) VALUES('hookah_descriptions_v1','1')").run();
+  }
+ }
+ const cocktailsSeeded=await db.prepare("SELECT value FROM site_settings WHERE key='cocktail_products_v1'").first<{value:string}>();
+ if(!cocktailsSeeded){
+  const category=await db.prepare("SELECT id FROM categories WHERE name='Twins Kokteyller' AND deleted_at IS NULL").first<{id:number}>();
+  if(category){
+   const maxOrder=await db.prepare('SELECT COALESCE(MAX(sort_order),0) value FROM products').first<{value:number}>();
+   await db.batch(cocktailProducts.map((product,index)=>db.prepare(`INSERT INTO products(category_id,name,slug,price,description,allergens,image,alt,badge,sold_out,active,sort_order)
+    SELECT ?,?,?,?,?,NULL,?,?,NULL,0,1,? WHERE NOT EXISTS(SELECT 1 FROM products WHERE category_id=? AND name=? AND deleted_at IS NULL)`).bind(category.id,product.name,product.slug,0,product.description,product.image,product.alt,(maxOrder?.value??0)+index+1,category.id,product.name)));
+   await db.prepare("INSERT OR REPLACE INTO site_settings(key,value) VALUES('cocktail_products_v1','1')").run();
   }
  }
  await db.prepare('PRAGMA optimize').run();

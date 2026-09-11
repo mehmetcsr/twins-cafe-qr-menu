@@ -175,8 +175,8 @@ export default function MenuApp({
             <small>ORUÇREİS · ESENLER</small>
           </div>
           <div className="welcome-copy">
-            <h1>{s.slogan || "Kahve için. Keyif için."}</h1>
-            <p>Günün en güzel molasına hoş geldin.</p>
+            <h1>{s.slogan || "Güzel anlar, Twins’te başlar."}</h1>
+            <p>Molanın en güzel hâli, Twins’te.</p>
             <div className="welcome-actions">
               <a className="primary" href="#menu-start">
                 Menüyü keşfet

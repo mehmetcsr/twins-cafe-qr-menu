@@ -100,6 +100,23 @@ async function initialize(db:Database){
    await db.prepare("INSERT OR REPLACE INTO site_settings(key,value) VALUES('mint_lemon_product_v2','1')").run();
   }
  }
+ const softDrinkReferenceImages=await db.prepare("SELECT value FROM site_settings WHERE key='soft_drink_reference_images_v1'").first<{value:string}>();
+ if(!softDrinkReferenceImages){
+  const category=await db.prepare("SELECT id FROM categories WHERE name='Soft İçecekler' AND deleted_at IS NULL").first<{id:number}>();
+  if(category){
+   await db.batch([
+    db.prepare("UPDATE products SET image=?,alt=?,updated_at=CURRENT_TIMESTAMP WHERE category_id=? AND name='Sade Soda' AND deleted_at IS NULL").bind('/products/product-64-sade-soda-v2.webp','Kırık beyaz fonda yeşil şişede Beypazarı sade soda',category.id),
+    db.prepare("UPDATE products SET image=?,alt=?,updated_at=CURRENT_TIMESTAMP WHERE category_id=? AND name='Su' AND deleted_at IS NULL").bind('/products/product-65-su-v2.webp','Kırık beyaz fonda Sultan marka şişe su',category.id)
+   ]);
+   const avsar=await db.prepare("SELECT id FROM products WHERE category_id=? AND name='Avşar Karadut' AND deleted_at IS NULL LIMIT 1").bind(category.id).first<{id:number}>();
+   if(avsar)await db.prepare("UPDATE products SET image=?,alt=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind('/products/product-94-avsar-karadut-v2.webp','Kırık beyaz fonda Avşar Karadut şişesi',avsar.id).run();
+   else{
+    const maxOrder=await db.prepare('SELECT COALESCE(MAX(sort_order),0) value FROM products').first<{value:number}>();
+    await db.prepare("INSERT INTO products(category_id,name,slug,price,description,allergens,image,alt,badge,sold_out,active,sort_order) VALUES(?,'Avşar Karadut','avsar-karadut',100,?,NULL,?,?,NULL,0,1,?)").bind(category.id,'Karadut aromalı, soğuk servis edilen ferah gazlı içecek.','/products/product-94-avsar-karadut-v2.webp','Kırık beyaz fonda Avşar Karadut şişesi',(maxOrder?.value??0)+1).run();
+   }
+   await db.prepare("INSERT OR REPLACE INTO site_settings(key,value) VALUES('soft_drink_reference_images_v1','1')").run();
+  }
+ }
  await db.prepare('PRAGMA optimize').run();
 }
 
